@@ -8,7 +8,9 @@
 
 输入 JSON 结构见 references/evaluate.md。默认输出到桌面
 `实习岗位清单-YYYY-MM-DD.xlsx`；同名文件已存在时按“公司 + 岗位”合并，
-不会丢掉之前评估过的岗位。
+不会丢掉之前评估过的岗位，并保留已填的投递状态、投递日期、下一步和净收入估算。
+工作表包括“岗位清单”“快速筛选”“已排除”“检索说明”，有公司核验数据时增加
+“公司核验”。
 """
 
 from __future__ import annotations
@@ -56,6 +58,22 @@ JOB_COLUMNS = [
     ("风险 / 待确认", 42, "risks"),
     ("来源", 10, "source"),
     ("链接", 42, "link"),
+    ("投递状态", 10, "status"),
+    ("投递日期", 12, "applied_date"),
+    ("下一步", 28, "next_step"),
+    ("月净收入估算", 16, "monthly_net"),
+]
+
+SCREENED_COLUMNS = [
+    ("公司", 24, "company"),
+    ("岗位", 26, "role"),
+    ("城市", 8, "city"),
+    ("工作地点", 20, "location"),
+    ("初筛结论", 10, "conclusion"),
+    ("关键依据", 40, "reason"),
+    ("缺失信息", 30, "missing"),
+    ("来源", 10, "source"),
+    ("链接", 42, "link"),
 ]
 
 EXCLUDED_COLUMNS = [
@@ -89,7 +107,8 @@ COMPANY_COLUMNS = [
 ]
 
 CENTER_KEYS = {"index", "score", "tech", "experience", "domain", "communication",
-               "comp_location", "growth", "verdict"}
+               "comp_location", "growth", "verdict", "status", "applied_date",
+               "monthly_net"}
 
 
 def verdict_for(score: float) -> str:
@@ -142,6 +161,10 @@ def flatten_job(job: dict) -> dict:
         "risks": text(job.get("risks")),
         "source": text(job.get("source")),
         "link": text(job.get("link") or job.get("url") or job.get("source_url")),
+        "status": text(job.get("status")),
+        "applied_date": text(job.get("applied_date")),
+        "next_step": text(job.get("next_step")),
+        "monthly_net": text(job.get("monthly_net")),
     }
     return row
 
@@ -191,7 +214,8 @@ def write_sheet(ws, columns, rows, *, with_index: bool, center_keys: set[str]):
 
 def read_existing(path: Path) -> dict:
     """读取旧文件，按表头还原成行字典。"""
-    result = {"jobs": [], "excluded": [], "companies": [], "sources": []}
+    result = {"jobs": [], "screened": [], "excluded": [], "companies": [],
+              "sources": []}
     try:
         wb = load_workbook(path)
     except Exception:
@@ -199,6 +223,7 @@ def read_existing(path: Path) -> dict:
 
     specs = [
         ("jobs", "岗位清单", JOB_COLUMNS),
+        ("screened", "快速筛选", SCREENED_COLUMNS),
         ("excluded", "已排除", EXCLUDED_COLUMNS),
         ("companies", "公司核验", COMPANY_COLUMNS),
         ("sources", "检索说明", SOURCE_COLUMNS),
@@ -225,9 +250,17 @@ def read_existing(path: Path) -> dict:
     return result
 
 
-def merge_rows(existing, fresh, key_fields):
+def merge_rows(existing, fresh, key_fields, carry_fields=()):
     fresh = [r for r in fresh if any(text(r.get(k)) for k in key_fields)]
     seen = {tuple(text(r.get(k)) for k in key_fields): r for r in fresh}
+    old_map = {tuple(text(r.get(k)) for k in key_fields): r for r in existing}
+    for key, row in seen.items():
+        old = old_map.get(key)
+        if not old:
+            continue
+        for field in carry_fields:
+            if not text(row.get(field)) and text(old.get(field)):
+                row[field] = old.get(field)
     kept = []
     for old in existing:
         key = tuple(text(old.get(k)) for k in key_fields)
@@ -267,6 +300,20 @@ def main(argv=None) -> int:
     out.parent.mkdir(parents=True, exist_ok=True)
 
     jobs = [flatten_job(j) for j in payload.get("jobs") or []]
+    screened = [
+        {
+            "company": text(x.get("company")),
+            "role": text(x.get("role") or x.get("title")),
+            "city": text(x.get("city")),
+            "location": text(x.get("location")),
+            "conclusion": text(x.get("conclusion") or x.get("verdict")),
+            "reason": text(x.get("reason")),
+            "missing": text(x.get("missing")),
+            "source": text(x.get("source")),
+            "link": text(x.get("link") or x.get("url")),
+        }
+        for x in payload.get("screened") or []
+    ]
     excluded = [
         {
             "company": text(x.get("company")),
@@ -306,10 +353,18 @@ def main(argv=None) -> int:
 
     if out.exists() and not args.no_merge:
         old = read_existing(out)
-        jobs = merge_rows(old["jobs"], jobs, ("company", "role"))
+        jobs = merge_rows(
+            old["jobs"], jobs, ("company", "role"),
+            carry_fields=("status", "applied_date", "next_step", "monthly_net"),
+        )
+        screened = merge_rows(old["screened"], screened, ("company", "role"))
         excluded = merge_rows(old["excluded"], excluded, ("company", "role"))
         companies = merge_rows(old["companies"], companies, ("company",))
         sources = merge_rows(old["sources"], sources, ("site",))
+
+    for row in jobs:
+        if not text(row.get("status")):
+            row["status"] = "未投"
 
     jobs = sort_jobs(jobs)
     for i, row in enumerate(jobs, start=1):
@@ -319,6 +374,8 @@ def main(argv=None) -> int:
     ws_jobs = wb.active
     ws_jobs.title = "岗位清单"
     write_sheet(ws_jobs, JOB_COLUMNS, jobs, with_index=True, center_keys=CENTER_KEYS)
+    write_sheet(wb.create_sheet("快速筛选"), SCREENED_COLUMNS, screened,
+                with_index=False, center_keys={"conclusion"})
     write_sheet(wb.create_sheet("已排除"), EXCLUDED_COLUMNS, excluded,
                 with_index=False, center_keys=set())
     if companies:
@@ -329,7 +386,7 @@ def main(argv=None) -> int:
 
     wb.save(out)
     print(f"已生成：{out}")
-    print(f"岗位 {len(jobs)} 个，已排除 {len(excluded)} 个，"
+    print(f"岗位 {len(jobs)} 个，快速筛选 {len(screened)} 个，已排除 {len(excluded)} 个，"
           f"公司核验 {len(companies)} 个，检索说明 {len(sources)} 条")
     return 0
 
