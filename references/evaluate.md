@@ -152,6 +152,75 @@ jobs/evaluated/<company>-<role>-evaluation.md
 
 6. 在对话里只展示前五名和否决项，不要贴整份报告。
 
+## 导出 Excel 岗位清单（阶段 3 必做）
+
+阶段 3 结束一定要生成 Excel，不能只留 Markdown。三个工作表固定为：`岗位清单`、
+`已排除`、`检索说明`；列也固定，不要随意增删。
+
+### 第一步：整理 JSON
+
+写入 `<数据目录>/jobs/evaluated/jobs-YYYY-MM-DD.json`：
+
+```json
+{
+  "date": "YYYY-MM-DD",
+  "jobs": [
+    {
+      "city": "",
+      "company": "",
+      "role": "",
+      "location": "",
+      "salary": "",
+      "employment_type": "",
+      "eligibility": "",
+      "score": 0,
+      "verdict": "",
+      "scores": {
+        "tech": 0,
+        "experience": 0,
+        "domain": 0,
+        "communication": 0,
+        "comp_location": 0,
+        "growth": 0
+      },
+      "highlights": "",
+      "risks": "",
+      "source": "",
+      "jd_file": ""
+    }
+  ],
+  "excluded": [{ "company": "", "role": "", "city": "", "reason": "" }],
+  "sources": [{ "site": "", "status": "", "note": "" }]
+}
+```
+
+- `jobs` 一行一个岗位，按总分从高到低写；序号由脚本重排，不用手写。
+- `verdict` 用“值得投 / 可以投 / 谨慎 / 不建议”，与分数口径一致；留空时脚本按分数
+  推断。
+- `highlights` 写最关键的 2～3 个匹配点，`risks` 写风险和“待确认”，不要写空话。
+- `excluded` 收硬性否决和主动跳过的岗位，`reason` 要写具体原因，不要只写“不合适”。
+- `sources` 记录各渠道是否可用，供下一轮检索复用。
+- 缺失信息留空或写“未提及”，不要编造。
+
+### 第二步：运行脚本
+
+```bash
+python "<skill 目录>/scripts/export_jobs_xlsx.py" "<数据目录>/jobs/evaluated/jobs-YYYY-MM-DD.json"
+# Windows 上 python 缺 openpyxl 时改用 py -3
+py -3 "<skill 目录>/scripts/export_jobs_xlsx.py" "<数据目录>/jobs/evaluated/jobs-YYYY-MM-DD.json"
+```
+
+默认输出到桌面 `实习岗位清单-YYYY-MM-DD.xlsx`；要换位置加 `--output "<路径>"`。
+同名文件已存在时默认按“公司 + 岗位”合并：更新的岗位覆盖旧行，未出现在本轮 JSON
+里的旧岗位保留。确实要整份重建时加 `--no-merge`。
+
+### 第三步：核对与汇报
+
+- 打开或读回确认岗位数、排序、总分与 Markdown 报告一致。
+- 汇报文件绝对路径、岗位总数、前 3 名。
+- 缺 Python 或 openpyxl 时先尝试安装；装不上就说明未生成 Excel，把同样的列贴到
+  对话里，不要谎称已导出。
+
 ## 评估之后
 
 问用户：

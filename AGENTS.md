@@ -11,9 +11,11 @@ job-search/
     profile.md          求职档案模板
     search.md           搜索矩阵与渠道策略
     browser.md          浏览器与登录态
-    evaluate.md         六维评分与排序
+    evaluate.md         六维评分、排序与 Excel 导出
     materials.md        打招呼 / 私信 / 求职信 / 简历建议
     interview.md        面试准备
+  scripts/
+    export_jobs_xlsx.py 阶段 3 的 Excel 导出脚本
   user/                 本机个人数据（不属于 Skill 本体）
     session.md          会话状态
     profile/            候选人档案、偏好、证据库
@@ -44,6 +46,9 @@ job-search/
 - 不编造经历、学历、技能、薪资、用户量、并发量或项目成果。没有证据的内容写成“待确认”。
 - 不声称用户有正式工作 / 实习经历，除非 `user/profile/evidence.md` 有对应证据。
 - 项目部署口径以 `evidence.md` 为准，不擅自升级为“生产环境全面使用”。
+- 阶段 3 收尾必须用 `scripts/export_jobs_xlsx.py` 导出 Excel 岗位清单，不能只留
+  Markdown 排序报告。JSON 输入格式见 `references/evaluate.md`。默认输出到桌面
+  `实习岗位清单-YYYY-MM-DD.xlsx`；同名文件默认按“公司 + 岗位”合并。
 
 ## 浏览器策略
 

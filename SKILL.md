@@ -5,7 +5,7 @@ description: >
   确认求职意向关键词后搜索公开岗位，再评估岗位、做多岗位排序，并生成 BOSS 打招呼、
   招聘者私信、中文求职信、简历修改建议和面试准备。当用户说“找工作”“帮我找岗位”
   “评估这个岗位”“给岗位排序”“写打招呼”“准备面试”“初始化求职档案”时使用。
-allowed-tools: Read, Write, Edit, Glob, Grep, WebSearch, WebFetch, AskUserQuestion
+allowed-tools: Read, Write, Edit, Glob, Grep, Bash, WebSearch, WebFetch, AskUserQuestion
 ---
 
 # 求职工作流
@@ -233,9 +233,36 @@ Windows 上 `~` 对应用户目录，例如 `C:\Users\<用户名>`。
 
 排序理由要落到具体维度，不要只给总分。
 
+### 产出岗位清单 Excel（必须）
+
+阶段 3 收尾时必须导出一份 Excel 岗位清单，不要只交 Markdown 排序报告。这是固定
+产物，用户会直接拿它筛岗。
+
+1. 把本轮评估结果整理成 `<数据目录>/jobs/evaluated/jobs-YYYY-MM-DD.json`，结构见
+   `references/evaluate.md` 的“导出 Excel 岗位清单”。
+2. 运行：
+
+   ```bash
+   python "<skill 目录>/scripts/export_jobs_xlsx.py" "<数据目录>/jobs/evaluated/jobs-YYYY-MM-DD.json"
+   # Windows 上 python 缺 openpyxl 时改用 py -3
+   py -3 "<skill 目录>/scripts/export_jobs_xlsx.py" "<数据目录>/jobs/evaluated/jobs-YYYY-MM-DD.json"
+   ```
+
+3. 默认输出到桌面 `实习岗位清单-YYYY-MM-DD.xlsx`。用户指定了路径就加
+   `--output "<路径>"`。
+4. 同名文件已存在时脚本按“公司 + 岗位”合并，保留之前评估过的岗位，不会覆盖丢失。
+5. 只做了单岗位评估、没做整体排序时，也要把该岗位写进这份 Excel；没有历史文件
+   就新建。
+6. 生成失败（缺 Python、缺 openpyxl、路径不可写）时明确说没有生成，并退化为在
+   对话里贴同样列的表格，不要假装已经生成。
+7. 汇报时给出：文件绝对路径、岗位总数、前 3 名。
+
+Windows 上先试 `python`；报 `No module named 'openpyxl'` 就改试 `py -3`（官方安装
+包通常自带），仍缺再 `pip install openpyxl`。都不可用时按第 6 条处理。
+
 ### 完成后
 
-- 更新 `session.md`：短名单、下一步。
+- 更新 `session.md`：短名单、Excel 文件路径、下一步。
 - 问用户：要不要对短名单里的某个岗位生成申请材料，或继续找岗位。
 
 ---
