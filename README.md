@@ -39,13 +39,13 @@
 ### 方式一：作为 Claude Code Skill 安装
 
 ```bash
-git clone <repo-url> ~/.claude/skills/job-search
+git clone https://github.com/SpeakingBottle/job-search-skill.git ~/.claude/skills/job-search
 ```
 
 Windows PowerShell：
 
 ```powershell
-git clone <repo-url> "$env:USERPROFILE\.claude\skills\job-search"
+git clone https://github.com/SpeakingBottle/job-search-skill.git "$env:USERPROFILE\.claude\skills\job-search"
 ```
 
 重启 Claude Code，让 Skill 被加载，然后直接说：
@@ -57,7 +57,7 @@ git clone <repo-url> "$env:USERPROFILE\.claude\skills\job-search"
 ### 方式二：作为独立项目使用
 
 ```bash
-git clone <repo-url> job-search
+git clone https://github.com/SpeakingBottle/job-search-skill.git job-search
 cd job-search
 claude
 ```
@@ -168,6 +168,7 @@ job-search/
     export_jobs_xlsx.py   阶段 3 的 Excel 导出脚本
   user/                   本机个人数据（不提交）
   .mcp.json               playwright-bridge 配置
+  LICENSE                 MIT License
 ```
 
 ## 开发与贡献
@@ -183,6 +184,13 @@ job-search/
 - 岗位是否仍在招聘、是否接受你的届别，最终要以招聘方回复为准。
 - Excel 依赖本机 Python 环境，缺少 `openpyxl` 时会退化为对话内表格。
 
+## 致谢
+
+感谢以下两个开源项目。本项目在构思与设计过程中参考了它们的思路，两个项目均以 MIT License 发布：
+
+- [ai-job-search-dev/ai-job-search](https://github.com/ai-job-search-dev/ai-job-search)：基于 Claude Code 的 AI 求职流程框架，展示了如何把求职拆成可复用的阶段与命令。
+- [youngledo/ai-job-search-cn](https://github.com/youngledo/ai-job-search-cn)：将上述框架本地化到中国大陆求职场景，为本项目的中文场景与渠道选择提供了参考。
+
 ## License
 
-本仓库目前未附带开源许可证文件。如需使用、分发或商用，请先联系仓库维护者。
+本项目采用 [MIT License](LICENSE) 开源。

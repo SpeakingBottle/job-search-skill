@@ -39,13 +39,13 @@ This Skill fixes those steps and keeps personal data on your machine.
 ### Option 1: Install as a Claude Code Skill
 
 ```bash
-git clone <repo-url> ~/.claude/skills/job-search
+git clone https://github.com/SpeakingBottle/job-search-skill.git ~/.claude/skills/job-search
 ```
 
 Windows PowerShell:
 
 ```powershell
-git clone <repo-url> "$env:USERPROFILE\.claude\skills\job-search"
+git clone https://github.com/SpeakingBottle/job-search-skill.git "$env:USERPROFILE\.claude\skills\job-search"
 ```
 
 Restart Claude Code and say:
@@ -57,7 +57,7 @@ Help me initialize my job-search profile
 ### Option 2: Use as a standalone project
 
 ```bash
-git clone <repo-url> job-search
+git clone https://github.com/SpeakingBottle/job-search-skill.git job-search
 cd job-search
 claude
 ```
@@ -168,6 +168,7 @@ job-search/
     export_jobs_xlsx.py  Excel export for stage 3
   user/                  Local personal data (not committed)
   .mcp.json              playwright-bridge configuration
+  LICENSE                MIT License
 ```
 
 ## Development and contributing
@@ -183,6 +184,13 @@ Before committing, check `git status` and `git diff` to ensure `user/`, temporar
 - Whether a job is still open, or accepts your graduation year, is ultimately confirmed by the recruiter.
 - Excel export depends on the local Python environment. Without `openpyxl`, the Skill falls back to an in-chat table.
 
+## Acknowledgments
+
+Thanks to the following open-source projects, which informed the design of this project. Both are released under the MIT License:
+
+- [ai-job-search-dev/ai-job-search](https://github.com/ai-job-search-dev/ai-job-search): an AI job-search framework built on Claude Code that shows how to break a job search into reusable stages and commands.
+- [youngledo/ai-job-search-cn](https://github.com/youngledo/ai-job-search-cn): a mainland-China localization of that framework, which informed this project's Chinese-market scenarios and channel choices.
+
 ## License
 
-This repository does not currently include an open-source license file. Contact the maintainer before using, distributing, or commercializing it.
+Released under the [MIT License](LICENSE).
