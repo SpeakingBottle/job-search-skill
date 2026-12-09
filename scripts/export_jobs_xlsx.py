@@ -71,6 +71,23 @@ SOURCE_COLUMNS = [
     ("说明", 80, "note"),
 ]
 
+COMPANY_COLUMNS = [
+    ("公司", 26, "company"),
+    ("统一社会信用代码", 22, "credit_code"),
+    ("成立日期", 12, "founded"),
+    ("注册资本", 14, "registered_capital"),
+    ("员工人数", 14, "employees"),
+    ("企业规模", 10, "scale"),
+    ("登记状态", 12, "status"),
+    ("企查分", 8, "score_qcc"),
+    ("自身风险", 10, "risks"),
+    ("司法案件", 10, "lawsuits"),
+    ("经营异常", 10, "abnormal"),
+    ("劳动仲裁", 10, "labor_arbitration"),
+    ("核验结论", 34, "verdict"),
+    ("企查查链接", 42, "link"),
+]
+
 CENTER_KEYS = {"index", "score", "tech", "experience", "domain", "communication",
                "comp_location", "growth", "verdict"}
 
@@ -174,7 +191,7 @@ def write_sheet(ws, columns, rows, *, with_index: bool, center_keys: set[str]):
 
 def read_existing(path: Path) -> dict:
     """读取旧文件，按表头还原成行字典。"""
-    result = {"jobs": [], "excluded": [], "sources": []}
+    result = {"jobs": [], "excluded": [], "companies": [], "sources": []}
     try:
         wb = load_workbook(path)
     except Exception:
@@ -183,6 +200,7 @@ def read_existing(path: Path) -> dict:
     specs = [
         ("jobs", "岗位清单", JOB_COLUMNS),
         ("excluded", "已排除", EXCLUDED_COLUMNS),
+        ("companies", "公司核验", COMPANY_COLUMNS),
         ("sources", "检索说明", SOURCE_COLUMNS),
     ]
     for bucket, title, columns in specs:
@@ -258,6 +276,25 @@ def main(argv=None) -> int:
         }
         for x in payload.get("excluded") or []
     ]
+    companies = [
+        {
+            "company": text(x.get("company")),
+            "credit_code": text(x.get("credit_code")),
+            "founded": text(x.get("founded")),
+            "registered_capital": text(x.get("registered_capital")),
+            "employees": text(x.get("employees")),
+            "scale": text(x.get("scale")),
+            "status": text(x.get("status")),
+            "score_qcc": as_int(x.get("score_qcc")),
+            "risks": text(x.get("risks")),
+            "lawsuits": text(x.get("lawsuits")),
+            "abnormal": text(x.get("abnormal")),
+            "labor_arbitration": text(x.get("labor_arbitration")),
+            "verdict": text(x.get("verdict")),
+            "link": text(x.get("link") or x.get("url")),
+        }
+        for x in payload.get("companies") or []
+    ]
     sources = [
         {
             "site": text(x.get("site")),
@@ -271,6 +308,7 @@ def main(argv=None) -> int:
         old = read_existing(out)
         jobs = merge_rows(old["jobs"], jobs, ("company", "role"))
         excluded = merge_rows(old["excluded"], excluded, ("company", "role"))
+        companies = merge_rows(old["companies"], companies, ("company",))
         sources = merge_rows(old["sources"], sources, ("site",))
 
     jobs = sort_jobs(jobs)
@@ -283,12 +321,16 @@ def main(argv=None) -> int:
     write_sheet(ws_jobs, JOB_COLUMNS, jobs, with_index=True, center_keys=CENTER_KEYS)
     write_sheet(wb.create_sheet("已排除"), EXCLUDED_COLUMNS, excluded,
                 with_index=False, center_keys=set())
+    if companies:
+        write_sheet(wb.create_sheet("公司核验"), COMPANY_COLUMNS, companies,
+                    with_index=False, center_keys=set())
     write_sheet(wb.create_sheet("检索说明"), SOURCE_COLUMNS, sources,
                 with_index=False, center_keys=set())
 
     wb.save(out)
     print(f"已生成：{out}")
-    print(f"岗位 {len(jobs)} 个，已排除 {len(excluded)} 个，检索说明 {len(sources)} 条")
+    print(f"岗位 {len(jobs)} 个，已排除 {len(excluded)} 个，"
+          f"公司核验 {len(companies)} 个，检索说明 {len(sources)} 条")
     return 0
 
 

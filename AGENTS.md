@@ -46,9 +46,12 @@ job-search/
 - 不编造经历、学历、技能、薪资、用户量、并发量或项目成果。没有证据的内容写成“待确认”。
 - 不声称用户有正式工作 / 实习经历，除非 `user/profile/evidence.md` 有对应证据。
 - 项目部署口径以 `evidence.md` 为准，不擅自升级为“生产环境全面使用”。
+- 阶段 3 评估前先做企查查公司核验：核验只用于触发硬性排除、校准成长性和写风险提示，
+  不新增评分维度，注册资本和成立时间不能单独作为否决理由。
 - 阶段 3 收尾必须用 `scripts/export_jobs_xlsx.py` 导出 Excel 岗位清单，不能只留
   Markdown 排序报告。JSON 输入格式见 `references/evaluate.md`。默认输出到桌面
-  `实习岗位清单-YYYY-MM-DD.xlsx`；同名文件默认按“公司 + 岗位”合并。
+  `实习岗位清单-YYYY-MM-DD.xlsx`；同名文件默认按“公司 + 岗位”合并，有 `companies`
+  数据时生成“公司核验”工作表。
 
 ## 提交约定
 
@@ -62,6 +65,7 @@ job-search/
 ## 浏览器策略
 
 - 公开可读页（智联、公司官网、学校就业网、公开 ATS）优先 `WebSearch` / `WebFetch`。
+- 企查查会拦截 `WebFetch`，工商核验统一走 `playwright-bridge`。
 - BOSS 直聘、猎聘不要用默认受控浏览器打开：会被识别并跳 `about:blank`；Playwright MCP 未指定 `--user-data-dir` 时使用临时 profile，登录态不持久。
 - 优先 `playwright-bridge`（`npx @playwright/mcp@latest --extension`），复用用户真实 Chrome / Edge 的登录态。
 - 扩展不可用时转手动：用户自己搜索并粘贴 JD 或链接，按 `manual_required` 处理。
