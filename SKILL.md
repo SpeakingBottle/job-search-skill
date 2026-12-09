@@ -139,32 +139,39 @@ Windows 上 `~` 对应用户目录，例如 `C:\Users\<用户名>`。
 
 偏好文件里已经明确的直接复用，不要重复问。用户说“你看着办”时，明确说出假设。
 
-### 先打开招聘网站，让用户登录
+### 先判断渠道，再决定要不要用浏览器
 
-搜索前先做这一步。多数平台未登录只给摘要或直接拦截，登录后岗位列表才完整。
+不要默认打开受控浏览器。先按渠道分流，再读 `references/browser.md` 选择执行方式。
 
-```text
-搜索前先打开常用招聘网站，你在浏览器里登录一下，登录好了告诉我。
-```
+**公开可读渠道**（智联招聘、实习僧公开页、公司官网、学校就业网、公开 ATS、
+公众号文章）：优先 `WebSearch` / `WebFetch`；需要交互时再用浏览器工具。这些页面
+通常不需要登录，也不涉及 Cookie。
+
+**强反自动化渠道**（BOSS 直聘、猎聘）：不要用默认受控浏览器打开，会被识别并跳
+`about:blank`。优先用用户本人的 Chrome / Edge，通过 Playwright 扩展桥接
+（`--extension`）接管已登录的标签页；扩展不可用时改为用户手动搜索，把 JD 正文
+或链接贴进来，按 `manual_required` 处理。
+
+本项目已在 `.mcp.json` 配置 `playwright-bridge`（`npx @playwright/mcp@latest
+--extension`）。使用浏览器时优先选 `playwright-bridge` 的工具，不要用插件自带的
+临时 profile 浏览器去开 BOSS / 猎聘。
 
 常用站点：
 
-- BOSS 直聘：https://www.zhipin.com/
+- 智联招聘：https://www.zhaopin.com/（公开页最可靠，优先）
 - 实习僧：https://www.shixiseng.com/
 - 牛客网：https://www.nowcoder.com/jobs/fulltime/center
-- 猎聘：https://www.liepin.com/
-- 智联招聘：https://www.zhaopin.com/
 - 国聘：https://www.iguopin.com/
+- BOSS 直聘：https://www.zhipin.com/（扩展桥接或手动）
+- 猎聘：https://www.liepin.com/（扩展桥接或手动）
 
 执行方式：
 
-- 当前客户端有浏览器或网页操作工具时，直接打开上面几个站点，由用户本人登录。
-- 没有浏览器工具时，把链接列给用户，让用户自己打开并登录，登录后回来继续。
-- 用户不想登录或没有账号时，只用公开可读页面搜索，并在结果里标出哪些岗位需要
-  登录才能看全。
-- 登录由用户完成；不要让用户在对话里发送密码、验证码或 Cookie，也不要保存这些
-  凭据。
-- 用户确认登录后，沿用同一个已登录会话查询；按正常人工浏览的频率访问。
+- 扩展桥接可用时，由用户在自己浏览器里登录并停留在目标页，agent 通过
+  `playwright-bridge` 读取或操作标签页。
+- 扩展不可用时，把链接列给用户，让用户自己搜索并贴回 JD。
+- 登录由用户完成；不要让用户在对话里发送密码、验证码、Cookie 或扩展配对 token。
+- 按正常人工浏览的频率访问；遇到验证码、登录墙、反爬或风控提示就停止并转手动。
 
 ### 搜索
 

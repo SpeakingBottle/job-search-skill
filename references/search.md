@@ -12,20 +12,34 @@
 `profile/preferences.md` 里已经明确的直接复用；没有的向用户确认。用户说“你看着办”
 时，明确说出假设再搜。
 
-## 先让用户登录
+## 浏览器与登录策略
 
-搜索前先打开常用招聘网站，让用户本人登录，再开始查询：
+先判断渠道，不要默认打开受控浏览器。详细配置见 `references/browser.md`。
 
-- BOSS 直聘：https://www.zhipin.com/
-- 实习僧：https://www.shixiseng.com/
-- 牛客网：https://www.nowcoder.com/jobs/fulltime/center
-- 猎聘：https://www.liepin.com/
-- 智联招聘：https://www.zhaopin.com/
-- 国聘：https://www.iguopin.com/
+### 公开可读渠道
 
-当前客户端有浏览器或网页操作工具时直接打开；没有就把链接列给用户。登录由用户
-完成，不要接收或保存密码、验证码、Cookie。用户确认登录后，沿用同一个已登录
-会话查询。用户不登录时，只用公开可读页面搜索，并标注哪些岗位需要登录才能看全。
+智联招聘、实习僧公开页、公司官网、学校就业网、公开 ATS、公众号文章等：
+
+- 优先 `WebSearch` / `WebFetch`，需要交互时再用浏览器工具。
+- 这些页面通常不需要登录，不涉及 Cookie。
+- 智联招聘按 `jl` 切城市最可靠，可作为自动化检索的主力。
+
+### 强反自动化渠道（BOSS 直聘、猎聘）
+
+- **不要用默认受控浏览器打开**：会被识别并跳 `about:blank`；Playwright MCP 未指定
+  `--user-data-dir` 时使用临时 profile，会话结束即丢失登录态。
+- 优先方案：用户自己在本机 Chrome / Edge 登录后，用 Playwright 扩展桥接
+  （`--extension`）接管已登录标签页。Cookie 存在用户真实浏览器 profile 里，跨会话
+  不需要重新登录。
+- 兜底方案：扩展桥接不可用或用户不想配置时，让用户自己搜索，把 JD 正文或链接贴
+  进来，按 `manual_required` 处理。
+- 不要为了打开这些站点去改 UA、注入脚本、绕过验证码或风控；遇到拦截就停止并转
+  手动。
+
+### 登录边界
+
+登录由用户本人在浏览器完成。不要接收或保存密码、验证码、Cookie，也不要让用户把
+扩展配对 token 发到对话里（token 由用户自己填进 MCP 配置的 `env`）。
 
 ## 搜索范围
 
