@@ -33,6 +33,7 @@ HEADER_ALIGN = Alignment(horizontal="center", vertical="center", wrap_text=True)
 HEADER_BORDER = Border(bottom=Side(style="thin", color="BFBFBF"))
 BODY_ALIGN = Alignment(vertical="top", wrap_text=True)
 CENTER_ALIGN = Alignment(horizontal="center", vertical="top", wrap_text=True)
+LINK_FONT = Font(color="0563C1", underline="single")
 
 JOB_COLUMNS = [
     ("序号", 6, "index"),
@@ -54,7 +55,7 @@ JOB_COLUMNS = [
     ("亮点 / 匹配点", 46, "highlights"),
     ("风险 / 待确认", 42, "risks"),
     ("来源", 10, "source"),
-    ("本地 JD 文件", 30, "jd_file"),
+    ("链接", 42, "link"),
 ]
 
 EXCLUDED_COLUMNS = [
@@ -123,7 +124,7 @@ def flatten_job(job: dict) -> dict:
         "highlights": text(job.get("highlights")),
         "risks": text(job.get("risks")),
         "source": text(job.get("source")),
-        "jd_file": text(job.get("jd_file")),
+        "link": text(job.get("link") or job.get("url") or job.get("source_url")),
     }
     return row
 
@@ -161,6 +162,9 @@ def write_sheet(ws, columns, rows, *, with_index: bool, center_keys: set[str]):
                 value = offset - 1
             cell = ws.cell(row=offset, column=col, value=value)
             cell.alignment = CENTER_ALIGN if key in center_keys else BODY_ALIGN
+            if key == "link" and isinstance(value, str) and value.startswith("http"):
+                cell.hyperlink = value
+                cell.font = LINK_FONT
         ws.row_dimensions[offset].height = row_height(row, columns)
 
     ws.freeze_panes = "A2"

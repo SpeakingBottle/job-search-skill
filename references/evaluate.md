@@ -186,7 +186,7 @@ jobs/evaluated/<company>-<role>-evaluation.md
       "highlights": "",
       "risks": "",
       "source": "",
-      "jd_file": ""
+      "link": ""
     }
   ],
   "excluded": [{ "company": "", "role": "", "city": "", "reason": "" }],
@@ -198,6 +198,8 @@ jobs/evaluated/<company>-<role>-evaluation.md
 - `verdict` 用“值得投 / 可以投 / 谨慎 / 不建议”，与分数口径一致；留空时脚本按分数
   推断。
 - `highlights` 写最关键的 2～3 个匹配点，`risks` 写风险和“待确认”，不要写空话。
+- `link` 写岗位原始链接，取自 JD 文件的“来源链接”；没有就留空，不要用本地文件名
+  或公司首页顶替。表里会自动变成可点击链接。
 - `excluded` 收硬性否决和主动跳过的岗位，`reason` 要写具体原因，不要只写“不合适”。
 - `sources` 记录各渠道是否可用，供下一轮检索复用。
 - 缺失信息留空或写“未提及”，不要编造。
