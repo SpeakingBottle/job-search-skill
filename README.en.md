@@ -11,7 +11,7 @@ The real cost of a job search is not browsing postings. It is repeated work and 
 - Your resume, portfolio, and project evidence live in separate documents, so every application starts with recall.
 - Jobs found on different platforms are not tracked consistently, so it becomes hard to remember what you evaluated, applied to, or heard back from.
 - Postings often omit graduation-year requirements, days per week, internship length, or whether the role is outsourced, and you only find out after applying.
-- One resume gets sent everywhere, and every greeting or cover letter is written from scratch.
+- One resume gets sent everywhere, and every recruiter DM or cover letter is written from scratch.
 - Interviews are not debriefed, so the same question trips you up next time.
 - A relocation internship looks attractive on the daily rate, but rent and commuting can erase the advantage.
 
@@ -25,7 +25,7 @@ This Skill fixes those steps and keeps personal data on your machine.
 | 1 Build profile | Builds candidate profile, preferences, and an evidence base from a resume, portfolio, link, or conversation | Three files under `user/profile/` |
 | 2 Find jobs | Searches public postings by city, role, and type; classifies and saves them | JD files under `user/jobs/inbox/` |
 | 3 Evaluate and rank | Quick screening against hard constraints, Qichacha verification and six-dimension scoring for the shortlist, pre-application questions, Excel export | Ranking report + `实习岗位清单-YYYY-MM-DD.xlsx` |
-| 4 Apply and prepare | BOSS greeting, recruiter DM, Chinese cover letter, resume suggestions, interview prep | `application.md`, `interview.md` |
+| 4 Apply and prepare | Recruiter DM (the default and only opening message), Chinese cover letter, resume suggestions, interview prep | `application.md`, `interview.md` |
 
 ### What it is not
 
@@ -75,7 +75,7 @@ Help me initialize my job-search profile. Here is my resume: ...
 I am looking for a Java internship in Shanghai or Hangzhou, class of 2027, available this summer
 Evaluate this job: <paste JD or link>
 Evaluate these jobs, rank them, and export an Excel file
-Write BOSS greetings for the top five
+Write recruiter DMs for the top five
 I have an interview tomorrow. Help me prepare
 Screen first, then deeply evaluate only the five best matches
 Turn the missing graduation-year, duration, and outsourcing details into questions I can send the recruiter

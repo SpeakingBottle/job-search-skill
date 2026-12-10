@@ -12,7 +12,7 @@ job-search/
     search.md           搜索矩阵与渠道策略
     browser.md          浏览器与登录态
     evaluate.md         六维评分、排序与 Excel 导出
-    materials.md        打招呼 / 私信 / 求职信 / 简历建议
+    materials.md        招聘者私信 / 求职信 / 简历建议
     interview.md        面试准备
   scripts/
     export_jobs_xlsx.py 阶段 3 的 Excel 导出脚本
